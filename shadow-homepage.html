@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadow — Web Hub</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090812; --panel:#151225; --panel2:#1d1931; --text:#f5f2ff;
+  --muted:#aaa3c4; --accent:#a78bfa; --accent2:#7c3aed;
+  --border:rgba(190,170,255,.18); --shadow:0 18px 55px rgba(0,0,0,.32);
+}
+body[data-theme="light"] {
+  color-scheme:light; --bg:#f4f1fb; --panel:#fff; --panel2:#eee9fa;
+  --text:#211936; --muted:#6d6482; --accent:#7544d6; --accent2:#5c2db5;
+  --border:rgba(75,50,120,.16); --shadow:0 18px 55px rgba(40,20,80,.10);
+}
+body[data-theme="ocean"] {
+  --bg:#07131c; --panel:#102330; --panel2:#173344; --text:#eafaff;
+  --muted:#9dbac7; --accent:#54d6e8; --accent2:#168ca8;
+  --border:rgba(100,220,240,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--accent2) 24%,transparent),transparent 55%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;transition:background .2s,color .2s}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1050px,calc(100% - 36px));margin:auto}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.4px;font-size:20px}
+.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 7px 24px color-mix(in srgb,var(--accent2) 35%,transparent)}
+.header-actions{display:flex;gap:9px;align-items:center}
+.btn,.theme-select{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:9px 13px;border-radius:11px}
+.btn:hover,.theme-select:hover{border-color:var(--accent)}
+main{padding:75px 0 55px}
+.hero{text-align:center;margin-bottom:30px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase}
+h1{font-size:clamp(42px,7vw,68px);line-height:1.04;margin:13px 0 12px;letter-spacing:-2.5px}
+.subtitle{color:var(--muted);margin:0;font-size:15px}
+.searchbox{max-width:720px;margin:32px auto 0;padding:8px;display:flex;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:17px;box-shadow:var(--shadow)}
+.searchbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);padding:12px 14px;font-size:16px}
+.searchbox input::placeholder{color:var(--muted)}
+.searchbox button{border:0;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;font-weight:750;padding:0 23px}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin:12px 0 0}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:43px 0 14px}
+.section-head h2{font-size:16px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:17px;text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s;min-height:112px}
+.tile:hover{transform:translateY(-3px);border-color:var(--accent)}
+.tile-icon{width:34px;height:34px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;margin-bottom:12px;font-size:17px}
+.tile strong{display:block;font-size:14px}
+.tile small{color:var(--muted);font-size:11px}
+.bookmark-panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:17px}
+.add-row{display:flex;gap:8px}
+.add-row input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px;color:var(--text);outline:none}
+.add-row button{background:var(--accent2);border:0;color:white;border-radius:10px;padding:0 16px;font-weight:700}
+.bookmarks{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.bookmark{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--border);padding:8px 10px;border-radius:10px;color:var(--text);text-decoration:none;font-size:13px}
+.bookmark button{border:0;background:transparent;color:var(--muted);padding:0 2px;font-size:16px}
+.empty{color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--border);padding:22px 0 30px;color:var(--muted);font-size:12px;text-align:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--border);padding:10px 15px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:650px){main{padding-top:55px}.tiles{grid-template-columns:repeat(2,1fr)}.header-actions .label{display:none}.searchbox button{padding:0 15px}.section-head{margin-top:34px}}
+</style>
+</head>
+<body data-theme="dark">
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">S</div> SHADOW</div>
+  <div class="header-actions">
+    <label class="muted label" for="theme">Theme</label>
+    <select class="theme-select" id="theme" aria-label="Choose theme">
+      <option value="dark">Dark purple</option>
+      <option value="light">Light</option>
+      <option value="ocean">Ocean</option>
+    </select>
+    <button class="btn" id="homeBtn" type="button">Home</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Your personal web hub</div>
+    <h1>Find your next <span style="color:var(--accent)">click.</span></h1>
+    <p class="subtitle">A simple place for searching, shortcuts, and saved links.</p>
+    <form class="searchbox" id="searchForm">
+      <input id="searchInput" type="search" placeholder="Search the web or enter a website…" autocomplete="off" aria-label="Search the web">
+      <button type="submit">Search ↗</button>
+    </form>
+    <p class="hint">Searches open in this tab using DuckDuckGo. Enter a website address to visit it.</p>
+  </section>
+
+  <div class="section-head"><h2>Quick links</h2><span class="muted">Popular destinations</span></div>
+  <section class="tiles" aria-label="Quick links">
+    <a class="tile" href="https://www.google.com"><div class="tile-icon">G</div><strong>Google</strong><small>Search and explore</small></a>
+    <a class="tile" href="https://www.youtube.com"><div class="tile-icon">▶</div><strong>YouTube</strong><small>Videos and creators</small></a>
+    <a class="tile" href="https://www.wikipedia.org"><div class="tile-icon">W</div><strong>Wikipedia</strong><small>Explore knowledge</small></a>
+    <a class="tile" href="https://github.com"><div class="tile-icon">⌘</div><strong>GitHub</strong><small>Projects and code</small></a>
+  </section>
+
+  <div class="section-head"><h2>Your bookmarks</h2><span class="muted">Saved on this device</span></div>
+  <section class="bookmark-panel">
+    <form class="add-row" id="bookmarkForm">
+      <input id="bookmarkName" maxlength="32" placeholder="Bookmark name" aria-label="Bookmark name" required>
+      <input id="bookmarkUrl" type="text" placeholder="Website URL (e.g. example.com)" aria-label="Website URL" required>
+      <button type="submit">Add</button>
+    </form>
+    <div class="bookmarks" id="bookmarks"></div>
+  </section>
+</main>
+<footer>SHADOW WEB HUB · A personal homepage, not a proxy service.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const toast = (message) => {
+  $('toast').textContent = message;
+  $('toast').classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => $('toast').classList.remove('show'), 2200);
+};
+function cleanUrl(value) {
+  let url = value.trim();
+  if (!url) return null;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try {
+    const parsed = new URL(url);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    return parsed.href;
+  } catch { return null; }
+}
+$('searchForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const query = $('searchInput').value.trim();
+  if (!query) { toast('Type something to search first.'); return; }
+  const looksLikeUrl = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}([/:?#].*)?$/i.test(query);
+  if (looksLikeUrl) {
+    const url = cleanUrl(query);
+    if (url) window.location.assign(url);
+  } else {
+    window.location.assign('https://duckduckgo.com/?q=' + encodeURIComponent(query));
+  }
+});
+$('homeBtn').addEventListener('click', () => {
+  $('searchInput').value = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+  $('searchInput').focus();
+});
+const savedTheme = localStorage.getItem('shadow-theme') || 'dark';
+document.body.dataset.theme = savedTheme;
+$('theme').value = savedTheme;
+$('theme').addEventListener('change', () => {
+  document.body.dataset.theme = $('theme').value;
+  localStorage.setItem('shadow-theme', $('theme').value);
+});
+function loadBookmarks() {
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem('shadow-bookmarks') || '[]'); } catch {}
+  const container = $('bookmarks');
+  container.innerHTML = '';
+  if (!items.length) {
+    const empty = document.createElement('span');
+    empty.className = 'empty';
+    empty.textContent = 'No bookmarks yet. Add a name and website above.';
+    container.appendChild(empty);
+    return;
+  }
+  items.forEach((item, index) => {
+    const link = document.createElement('a');
+    link.className = 'bookmark';
+    link.href = item.url;
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', 'Remove ' + item.name);
+    remove.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      items.splice(index, 1);
+      localStorage.setItem('shadow-bookmarks', JSON.stringify(items));
+      loadBookmarks();
+      toast('Bookmark removed.');
+    });
+    link.append(name, remove);
+    container.appendChild(link);
+  });
+}
+$('bookmarkForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = $('bookmarkName').value.trim();
+  const url = cleanUrl($('bookmarkUrl').value);
+  if (!url) { toast('Enter a valid website address.'); return; }
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem('shadow-bookmarks') || '[]'); } catch {}
+  items.push({name: name || new URL(url).hostname, url});
+  localStorage.setItem('shadow-bookmarks', JSON.stringify(items));
+  $('bookmarkName').value = '';
+  $('bookmarkUrl').value = '';
+  loadBookmarks();
+  toast('Bookmark saved on this device.');
+});
+loadBookmarks();
+</script>
+</body>
+</html>
